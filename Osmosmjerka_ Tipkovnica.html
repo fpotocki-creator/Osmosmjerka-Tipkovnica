@@ -1,0 +1,45 @@
+<!doctype html><html lang="hr"><head><meta charset="utf-8"><title>Osmosmjerka: Tipkovnica</title>
+<meta name="claude:search" content="Interaktivna osmosmjerka na hrvatskom za učenike informatike o tipkama na tipkovnici. Učenik dodirne prvo i zadnje slovo riječi. Word search game, plava slova kao tipke.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eaf6ff;--ink:#1f3a5f;--key:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10202f;--ink:#e4f1ff;--key:#1c3348;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10202f;--ink:#e4f1ff;--key:#1c3348;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,sans-serif;font-weight:700}
+main{max-width:600px;margin:auto;padding:16px;text-align:center}h1{margin:0;font-weight:900}
+#g{touch-action:none;user-select:none;-webkit-user-select:none;display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+button{font:inherit;font-weight:900;color:var(--ink);background:var(--key);border:2px solid var(--ink);border-radius:8px;cursor:pointer}
+#g button{aspect-ratio:1;padding:0;min-width:0;font-size:clamp(14px,4.5vw,24px);border-bottom-width:4px}
+#g button.f{background:#a8e6a3;color:#12304d}#g button.s{background:#ffd23f;color:#12304d}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;text-align:left}
+li.f{text-decoration:line-through;opacity:.6}#n{padding:10px 20px}
+</style></head><body><main><h1>Osmosmjerka: Tipkovnica</h1><p>Povuci od prvog do zadnjeg slova riječi ili dodirni prvo pa zadnje slovo.</p>
+<div id="g"></div><p id="m" role="status"></p><ul id="l"></ul><button id="n">Počni ispočetka</button></main>
+<script>
+const G=["CUPITNIKZUBU", "UNBTOČKAOETD", "RAZMAKNICAAT", "BBUBVHRČTKFK", "RAMSIGICČIEC", "OCKVKDSOHLTO", "JKČCTLTSMVEL", "ESCJEOIBKZLS", "VPNČVNPČGVEP", "IAKDINTRNGDA", "TCEOTJOEČIIC", "CEEIČIARRGKK"],W=["ENTER", "RAZMAKNICA", "BACKSPACE", "SHIFT", "CAPS LOCK", "DELETE", "USKLIČNIK", "UPITNIK", "BROJEVI", "TOČKA", "DVOTOČKA"],g=document.getElementById('g'),l=document.getElementById('l'),m=document.getElementById('m');
+let a=null,found=new Set();
+const cell=(r,c)=>g.children[r*12+c];
+function init(){a=null;found.clear();g.innerHTML='';l.innerHTML='';
+G.forEach((row,r)=>[...row].forEach((ch,c)=>{const b=document.createElement('button');b.textContent=ch;b.dataset.r=r;b.dataset.c=c;b.onpointerdown=e=>{if(e.button)return;e.preventDefault();drag=!a;pick(r,c)};b.onclick=e=>{if(!e.detail)pick(r,c)};g.append(b)}));
+W.forEach((w,i)=>{const li=document.createElement('li');li.textContent=(i+1)+'. '+w;l.append(li)});status()}
+function status(t){m.textContent=found.size==W.length?'Bravo! Pronađene su sve riječi! 🎉':(t||'')+' Pronađeno: '+found.size+' / '+W.length}
+function pick(r,c){if(!a){a=[r,c];cell(r,c).classList.add('s');return}
+const [x,y]=a;a=null;cell(x,y).classList.remove('s');
+const dr=r-x,dc=c-y,n=Math.max(Math.abs(dr),Math.abs(dc));
+if(!n)return;if(dr&&dc&&Math.abs(dr)!=Math.abs(dc))return status('Pokušaj ponovno.');
+const p=[...Array(n+1)].map((_,k)=>[x+Math.sign(dr)*k,y+Math.sign(dc)*k]);
+const s=p.map(([i,j])=>G[i][j]).join(''),rev=[...s].reverse().join('');
+const i=W.findIndex(w=>{const t=w.replace(' ','');return t==s||t==rev});
+if(i<0||found.has(i))return status('Pokušaj ponovno.');
+found.add(i);p.forEach(([u,v])=>cell(u,v).classList.add('f'));l.children[i].classList.add('f');status('Odlično!')}
+let drag=false;
+const under=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.parentNode==g?[+t.dataset.r,+t.dataset.c]:null};
+const clear=()=>[...g.children].forEach(b=>b.classList.remove('s'));
+addEventListener('pointermove',e=>{if(!drag||!a)return;const q=under(e);if(!q)return;clear();const [x,y]=a,dr=q[0]-x,dc=q[1]-y,n=Math.max(Math.abs(dr),Math.abs(dc));
+if(dr&&dc&&Math.abs(dr)!=Math.abs(dc)){cell(x,y).classList.add('s');return}
+for(let k=0;k<=n;k++)cell(x+Math.sign(dr)*k,y+Math.sign(dc)*k).classList.add('s')});
+addEventListener('pointerup',e=>{if(!drag||!a)return;drag=false;const q=under(e);clear();if(q&&(q[0]!=a[0]||q[1]!=a[1]))pick(...q);else cell(...a).classList.add('s')});
+addEventListener('pointercancel',()=>{drag=false;a=null;clear()});
+document.getElementById('n').onclick=init;init();
+</script></body></html>
